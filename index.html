@@ -1,0 +1,2053 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Off-Season Team Training: Building a Foundation for Next Season — From the Perspective of Injury Prevention and Physical Conditioning</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      box-sizing: border-box;
+      color-scheme: dark;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+    body {
+      margin: 0;
+      background: #111315;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.4); opacity: 0; }
+      65% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.9); opacity: 0.95; }
+      100% { transform: translateY(-150px) scale(1.15); opacity: 0; }
+    }
+    .animate-pop { animation: popIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    .animate-float { animation: floatUp 2.2s ease-out infinite; }
+    input[type="range"] { accent-color: #EC4899; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script>
+    const { useState, useEffect, useRef } = React;
+    const html = htm.bind(React.createElement);
+
+    const PROGRAM_TITLE =
+      'Off-Season Team Training: Building a Foundation for Next Season — From the Perspective of Injury Prevention and Physical Conditioning';
+
+    const ENCODED_EP =
+      'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J5bm9nOGp4Wi03UkNKR21XV0JGc2VWX1FDa0VJNFNJVTIyamlEbnBuU1dYRU51UkNnMEtIZS1TWEJ1M1N6U3FKUXlKL2V4ZWM=';
+    const decodeEndpoint = () => {
+      try {
+        return atob(ENCODED_EP);
+      } catch (_) {
+        return '';
+      }
+    };
+
+    const sha256Hex = async (plainText) => {
+      const data = new TextEncoder().encode(plainText);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    };
+
+    const INIT_ENTRY_HASH_PROMISE = sha256Hex('Colmillo2011');
+    const INIT_ADMIN_HASH_PROMISE = sha256Hex('colmillo2027');
+
+    const STORAGE_KEYS = {
+      CONFIG: 'training_22w_config_v3',
+      STATE: 'training_22w_state_v3',
+      AUTH: 'training_22w_auth_v3'
+    };
+
+    const ROSTER = [2, 3, 4, 5, 6, 8, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22];
+    const AGE_GROUPS = {
+      u30: { label: '30歳未満', members: [2, 3, 4, 6, 11, 16, 18], sets: 3, rest: 30, highRest: 60 },
+      u40: { label: '30〜40歳未満', members: [8, 10, 13, 14, 15, 17, 20], sets: 3, rest: 45, highRest: 60 },
+      m40: { label: '40歳以上・マスターズ', members: [5, 12, 22], sets: 2, rest: 45, highRest: 60 }
+    };
+
+    const PHASES = [
+      { code: 'Phase 1', name: '基礎・フォーム習得期', weeksText: 'Week 1〜5 / 1/4(月)〜2/7(日)' },
+      { code: 'Phase 2', name: '筋力・ブレーキ強化期', weeksText: 'Week 6〜11 / 2/8(月)〜3/21(日)' },
+      { code: 'Phase 3', name: 'パワー・SSC向上期', weeksText: 'Week 12〜18 / 3/22(月)〜5/9(日)' },
+      { code: 'Phase 4', name: 'ピーク・維持期', weeksText: 'Week 19〜22 / 5/10(月)〜6/6(日)' }
+    ];
+
+    const INITIAL_EXERCISES = {
+      p1: [
+        {
+          id: 'p1-1',
+          name: 'ベンチスタティック',
+          prescription: '30秒キープ',
+          lateNote: '',
+          isHighLoad: false,
+          videoUrl: 'https://youtu.be/Sutvdm73qiM?si=tcA1NGzRTWKO1JQO'
+        },
+        {
+          id: 'p1-2',
+          name: 'サイドベンチスタティック',
+          prescription: '30秒キープ/左右',
+          lateNote: '',
+          isHighLoad: false,
+          videoUrl: 'https://youtu.be/-b8x77wEnh8?si=-5u2eTf5S-lWTe13'
+        },
+        {
+          id: 'p1-3',
+          name: 'シングルレッグブリッジ',
+          prescription: '10回/左右',
+          lateNote: '後半週：挙上1秒/下ろし3秒',
+          isHighLoad: false,
+          videoUrl: 'https://youtu.be/eRrVSDNowbY?si=WwUHCFoM8I8WmVys'
+        },
+        {
+          id: 'p1-4',
+          name: 'ブルガリアンスクワット',
+          prescription: '10回/左右',
+          lateNote: '後半週：下ろし3秒・底1秒静止',
+          isHighLoad: true,
+          videoUrl: 'https://youtu.be/OWsx6vldAT8?si=4tAc15HKP0phCx0B'
+        },
+        {
+          id: 'p1-5',
+          name: '垂直ジャンプ',
+          prescription: '10回・ソフトランディング徹底',
+          lateNote: '',
+          isHighLoad: true,
+          videoUrl: 'https://youtu.be/g5n7c9mIdQQ?si=IawrtrfLyte8EaDb'
+        }
+      ],
+      p2: [
+        {
+          id: 'p2-1',
+          name: 'ベンチアルタネイト・レッグス',
+          prescription: '交互10回',
+          lateNote: '',
+          isHighLoad: false,
+          videoUrl: 'https://youtu.be/Y84WW-z7_qg?si=22Vexotofgkvwdqd'
+        },
+        {
+          id: 'p2-2',
+          name: 'サイドベンチレイズ＆ロウワーヒップ',
+          prescription: '10回/左右',
+          lateNote: '',
+          isHighLoad: false,
+          videoUrl: 'https://youtu.be/dTJMYA5pRcI'
+        },
+        {
+          id: 'p2-3',
+          name: 'スライディング・レッグカール（両脚）',
+          prescription: '10回',
+          lateNote: '後半週：戻し3秒ゆっくり',
+          isHighLoad: true,
+          videoUrl: 'https://www.lyfta.app/ja/exercise/sliding-leg-curl-on-floor-with-towel-8pm'
+        },
+        {
+          id: 'p2-4',
+          name: 'ブルガリアン・ドロップスクワット',
+          prescription: '10回/左右',
+          lateNote: '',
+          isHighLoad: true,
+          videoUrl: 'https://youtube.com/shorts/KwlgLXjQ8ow?si=oGylYDC52NHAwX2F'
+        },
+        {
+          id: 'p2-5',
+          name: '垂直ジャンプ',
+          prescription: '10回',
+          lateNote: '後半週：着地からの切り返しを極限まで速く',
+          isHighLoad: true,
+          videoUrl: 'https://youtu.be/g5n7c9mIdQQ?si=IawrtrfLyte8EaDb'
+        }
+      ],
+      p3: [
+        {
+          id: 'p3-1',
+          name: 'ワンレッグリフト＆ホールド',
+          prescription: '交互10回',
+          lateNote: '',
+          isHighLoad: false,
+          videoUrl: 'https://youtu.be/IdZwgb4XnVg?si=H3JXA_eEsMqHp7PX'
+        },
+        {
+          id: 'p3-2',
+          name: 'サイドベンチ＋レッグリフト',
+          prescription: '10回/左右',
+          lateNote: '',
+          isHighLoad: false,
+          videoUrl: 'https://youtube.com/shorts/p38nmZR4RA0?si=si3eiWHRzvQga5nm'
+        },
+        {
+          id: 'p3-3',
+          name: 'シングルスライディング・レッグカール（片脚）',
+          prescription: '10回',
+          lateNote: '後半週：戻し3秒極限コントロール',
+          isHighLoad: true,
+          videoUrl: 'https://youtu.be/HjPzpA5DJQ0?si=O7g0D3s1gU850bky'
+        },
+        {
+          id: 'p3-4',
+          name: 'ブルガリアンスクワットジャンプ',
+          prescription: '10回/左右',
+          lateNote: '後半週：深いタメから爆発的ジャンプ',
+          isHighLoad: true,
+          videoUrl: 'https://youtu.be/mzaVuNQNbMg?si=T1d-lzRLWjN30MIH'
+        },
+        {
+          id: 'p3-5',
+          name: 'ラテラルジャンプ',
+          prescription: '10回',
+          lateNote: '後半週：接地時間を削る素早い切り返し',
+          isHighLoad: true,
+          videoUrl: 'https://youtu.be/i2gP0rQUGOg?si=YlsE_BRnpOKI7Dhr'
+        },
+        {
+          id: 'p3-6',
+          name: 'ボックスジャンプ',
+          prescription: '10回',
+          lateNote: '',
+          isHighLoad: true,
+          videoUrl: 'https://youtu.be/z-N-t10GUW8?si=z9epy9jd2kGxVI9S'
+        }
+      ]
+    };
+
+    const cloneObj = (obj) => JSON.parse(JSON.stringify(obj));
+
+    const createDefaultConfig = () => ({
+      updatedAt: '',
+      entryPassHash: '',
+      adminPassHash: '',
+      webhookUrl: decodeEndpoint(),
+      phase4Sets: 2,
+      age: {
+        u30: { sets: 3, rest: 30, highRest: 60 },
+        u40: { sets: 3, rest: 45, highRest: 60 },
+        m40: { sets: 2, rest: 45, highRest: 60 }
+      },
+      exercises: {
+        p1: cloneObj(INITIAL_EXERCISES.p1),
+        p2: cloneObj(INITIAL_EXERCISES.p2),
+        p3: cloneObj(INITIAL_EXERCISES.p3),
+        p4: cloneObj(INITIAL_EXERCISES.p3).map((item, idx) => ({
+          ...item,
+          id: `p4-${idx + 1}`,
+          lateNote: ''
+        }))
+      }
+    });
+
+    const mergeConfig = (rawObj, currentCfg) => {
+      const def = createDefaultConfig();
+      if (!rawObj || typeof rawObj !== 'object') return def;
+      const src = rawObj.config && typeof rawObj.config === 'object' ? rawObj.config : rawObj;
+      return {
+        ...def,
+        ...(currentCfg || {}),
+        ...src,
+        entryPassHash: src.entryPassHash || (currentCfg && currentCfg.entryPassHash) || '',
+        adminPassHash: src.adminPassHash || (currentCfg && currentCfg.adminPassHash) || '',
+        webhookUrl: src.webhookUrl || (currentCfg && currentCfg.webhookUrl) || decodeEndpoint(),
+        age: {
+          u30: { ...def.age.u30, ...((currentCfg && currentCfg.age && currentCfg.age.u30) || {}), ...((src.age && src.age.u30) || {}) },
+          u40: { ...def.age.u40, ...((currentCfg && currentCfg.age && currentCfg.age.u40) || {}), ...((src.age && src.age.u40) || {}) },
+          m40: { ...def.age.m40, ...((currentCfg && currentCfg.age && currentCfg.age.m40) || {}), ...((src.age && src.age.m40) || {}) }
+        },
+        exercises: {
+          p1: Array.isArray(src.exercises && src.exercises.p1) ? src.exercises.p1 : ((currentCfg && currentCfg.exercises && currentCfg.exercises.p1) || def.exercises.p1),
+          p2: Array.isArray(src.exercises && src.exercises.p2) ? src.exercises.p2 : ((currentCfg && currentCfg.exercises && currentCfg.exercises.p2) || def.exercises.p2),
+          p3: Array.isArray(src.exercises && src.exercises.p3) ? src.exercises.p3 : ((currentCfg && currentCfg.exercises && currentCfg.exercises.p3) || def.exercises.p3),
+          p4: Array.isArray(src.exercises && src.exercises.p4) ? src.exercises.p4 : ((currentCfg && currentCfg.exercises && currentCfg.exercises.p4) || def.exercises.p4)
+        }
+      };
+    };
+
+    const loadJSON = (key, fallback) => {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    };
+
+    const saveJSON = (key, val) => {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
+    };
+
+    /**
+     * GASへの確実な双方向通信（JSONP経由で実レスポンスを受信・検証）
+     * - no-cors の「送れたつもり」を解消し、GAS側が実際にシート書き込み完了したかを確認します
+     */
+    const callGasJsonp = (baseUrl, queryParams = {}, timeoutMs = 15000) => {
+      return new Promise((resolve) => {
+        if (!baseUrl || !baseUrl.startsWith('http')) {
+          resolve({ ok: false, error: 'GAS URLが正しく設定されていません。' });
+          return;
+        }
+
+        const cbName = '__gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        let settled = false;
+
+        const cleanup = () => {
+          try {
+            delete window[cbName];
+          } catch (_) {
+            window[cbName] = undefined;
+          }
+          if (script.parentNode) {
+            script.parentNode.removeChild(script);
+          }
+        };
+
+        const timerId = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve({
+            ok: false,
+            error: 'GAS応答タイムアウト。デプロイ設定のアクセス権が「全員」になっているか確認してください。'
+          });
+        }, timeoutMs);
+
+        window[cbName] = (resData) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timerId);
+          cleanup();
+          if (resData && resData.status === 'ok') {
+            resolve({ ok: true, data: resData });
+          } else {
+            resolve({
+              ok: false,
+              error: (resData && resData.message) || 'GAS側でエラーが返されました。'
+            });
+          }
+        };
+
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timerId);
+          cleanup();
+          resolve({
+            ok: false,
+            error: 'GASへの接続に失敗しました（URL誤り、またはアクセス権限が「全員」になっていない可能性があります）。'
+          });
+        };
+
+        try {
+          const urlObj = new URL(baseUrl);
+          urlObj.searchParams.set('callback', cbName);
+          urlObj.searchParams.set('_t', String(Date.now()));
+          Object.keys(queryParams).forEach((k) => {
+            if (queryParams[k] !== undefined && queryParams[k] !== null) {
+              urlObj.searchParams.set(k, String(queryParams[k]));
+            }
+          });
+          script.src = urlObj.toString();
+          document.body.appendChild(script);
+        } catch (err) {
+          settled = true;
+          clearTimeout(timerId);
+          cleanup();
+          resolve({ ok: false, error: 'URL形式が不正です。' });
+        }
+      });
+    };
+
+    const getAgeKey = (num) => {
+      if (AGE_GROUPS.u30.members.includes(num)) return 'u30';
+      if (AGE_GROUPS.u40.members.includes(num)) return 'u40';
+      return 'm40';
+    };
+
+    const getPhaseIndex = (week) => {
+      if (week <= 5) return 0;
+      if (week <= 11) return 1;
+      if (week <= 18) return 2;
+      return 3;
+    };
+
+    const isLateWeek = (week) =>
+      (week >= 4 && week <= 5) ||
+      (week >= 9 && week <= 11) ||
+      (week >= 15 && week <= 18);
+
+    const getFocusMessage = (week) => {
+      if (week <= 3) return 'まずは正しく形を覚える（キープ・丁寧）';
+      if (week <= 5) return 'あえて『ゆっくり負荷をかける』に挑戦する（スローエキセントリック：下ろし3秒）';
+      if (week <= 8) return 'ブレーキをかける感覚を体に覚え込ませる（制動）';
+      if (week <= 11) return '『ネチネチしたブレーキ』から『一瞬のバネ（爆発）』に切り替える（リアクティブ）';
+      if (week <= 14) return '片脚の不安定さに慣れ、左右差をなくす（片脚の土台）';
+      if (week <= 18) return '自分の体重を重く感じさせるような深いタメとロケット発進';
+      return '試合期に向けたキレの維持と疲労管理（テーパリング）';
+    };
+
+    const formatDateShort = (week, dayOffset = 0) => {
+      const d = new Date(2027, 0, 4 + (week - 1) * 7 + dayOffset);
+      return `${d.getMonth() + 1}/${d.getDate()}`;
+    };
+
+    const formatWeekRange = (week) => `${formatDateShort(week, 0)}〜${formatDateShort(week, 6)}`;
+
+    const getRecommendedWeek = () => {
+      const startMs = new Date(2027, 0, 4).getTime();
+      const diffDays = Math.floor((Date.now() - startMs) / 86400000);
+      if (diffDays < 0) return 1;
+      return Math.min(22, Math.max(1, Math.floor(diffDays / 7) + 1));
+    };
+
+    const sessionKey = (num, week, sess) => `${num}|${week}|${sess}`;
+
+    const computeLoad = (cfg, ageKey, phaseIdx, ex) => {
+      const ageCfg = cfg.age[ageKey];
+      let rest = ex.isHighLoad ? ageCfg.highRest : ageCfg.rest;
+      if (ageKey === 'm40') rest = Math.min(rest, 90);
+      const sets = phaseIdx === 3 ? cfg.phase4Sets : ageCfg.sets;
+      return { sets, rest };
+    };
+
+    const formatMMSS = (sec) => {
+      const safe = Math.max(0, sec);
+      const m = Math.floor(safe / 60);
+      const s = safe % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    };
+
+    let audioCtx = null;
+    const ensureAudio = () => {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+      } catch (_) {}
+    };
+
+    const playAlertSound = () => {
+      try {
+        ensureAudio();
+        for (let i = 0; i < 3; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.type = 'sine';
+          osc.frequency.value = 880;
+          gain.gain.value = 0.16;
+          const t0 = audioCtx.currentTime + i * 0.25;
+          osc.start(t0);
+          osc.stop(t0 + 0.15);
+        }
+        if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      } catch (_) {}
+    };
+
+    function Icon({ name, className = 'w-4 h-4' }) {
+      const ref = useRef(null);
+      useEffect(() => {
+        if (!ref.current || !window.lucide) return;
+        ref.current.innerHTML = '';
+        const iconDef = window.lucide.icons?.[name];
+        if (!iconDef) return;
+        const svg = window.lucide.createElement(iconDef);
+        className.split(' ').filter(Boolean).forEach((c) => svg.classList.add(c));
+        ref.current.appendChild(svg);
+      }, [name, className]);
+      return html`<span ref=${ref} class="inline-flex items-center justify-center shrink-0"></span>`;
+    }
+
+    const BTN_BASE = 'rounded-xl font-bold active:scale-95 transition select-none ';
+    const PINK_BTN = 'bg-[#EC4899] hover:bg-[#F472B6] text-white shadow-lg shadow-[#EC4899]/25 ';
+    const INPUT_CLS =
+      'w-full rounded-xl bg-[#111315] border border-white/20 px-3 py-2 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#EC4899]';
+
+    const RPE_LABELS = {
+      1: 'とても楽',
+      2: 'かなり楽',
+      3: '楽',
+      4: 'ややきつい',
+      5: 'きつい',
+      6: 'かなりきつい',
+      7: 'とてもきつい',
+      8: '非常にきつい',
+      9: 'ほぼ限界',
+      10: '限界'
+    };
+
+    const PAIN_PARTS = ['膝', '足首', '股関節', '太もも前', '太もも裏', 'ふくらはぎ', '腰', '足裏', 'その他'];
+
+    function AccessGate({ expectedHash, onUnlock }) {
+      const [input, setInput] = useState('');
+      const [error, setError] = useState('');
+      const [checking, setChecking] = useState(false);
+
+      const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (checking) return;
+        setChecking(true);
+        const targetHash = expectedHash || (await INIT_ENTRY_HASH_PROMISE);
+        const inputHash = await sha256Hex(input);
+        setChecking(false);
+        if (inputHash === targetHash) {
+          setError('');
+          onUnlock();
+        } else {
+          setError('パスワードが正しくありません。共有されたパスワードを確認してください。');
+        }
+      };
+
+      return html`
+        <div class="min-h-screen flex items-center justify-center p-5 bg-gradient-to-b from-[#163829] via-[#0F291E] to-[#111315]">
+          <div class="w-full max-w-md rounded-3xl bg-[#111315]/95 border border-white/15 p-6 shadow-2xl space-y-5">
+            <div class="space-y-1.5 text-center">
+              <div class="inline-flex items-center gap-1.5 rounded-full bg-[#FACC15]/15 border border-[#FACC15]/40 px-3 py-1 text-xs font-bold text-[#FACC15]">
+                <${Icon} name="Lock" className="w-3.5 h-3.5" />
+                <span>ACCESS GATE</span>
+              </div>
+              <h1 class="text-lg font-black leading-snug text-white pt-1">
+                ${PROGRAM_TITLE}
+              </h1>
+              <p class="text-xs font-bold text-[#FACC15]">22W CONDITIONING（2027.1.4 - 6.6）</p>
+              <p class="text-sm text-white/75 pt-2">
+                アクセスパスワードを入力して認証してください。
+              </p>
+            </div>
+
+            <form onSubmit=${handleSubmit} class="space-y-4">
+              <div>
+                <label class="block text-xs font-bold text-white/80 mb-1.5">アクセスパスワード</label>
+                <input
+                  type="password"
+                  value=${input}
+                  onInput=${(e) => {
+                    setInput(e.target.value);
+                    if (error) setError('');
+                  }}
+                  placeholder="パスワードを入力"
+                  autoFocus
+                  class=${INPUT_CLS + ' py-3 text-base'}
+                />
+              </div>
+
+              ${error && html`
+                <div class="flex items-start gap-2 rounded-xl bg-red-500/15 border border-red-400/40 p-3 text-xs text-red-200">
+                  <${Icon} name="AlertCircle" className="w-4 h-4 text-red-400 mt-0.5" />
+                  <span>${error}</span>
+                </div>
+              `}
+
+              <button
+                type="submit"
+                disabled=${checking}
+                class=${BTN_BASE + PINK_BTN + 'w-full py-3.5 text-base flex items-center justify-center gap-2 disabled:opacity-50'}
+              >
+                <${Icon} name="KeyRound" className="w-4 h-4" />
+                <span>${checking ? '確認中…' : '認証して進む'}</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    function Step1Jersey({ state, setState, config, goStep }) {
+      const selectedNum = state.num;
+      const ageKey = selectedNum ? getAgeKey(selectedNum) : null;
+      const ageInfo = ageKey ? AGE_GROUPS[ageKey] : null;
+      const ageLoad = ageKey ? config.age[ageKey] : null;
+
+      return html`
+        <div class="p-4 space-y-5">
+          <div class="space-y-1">
+            <div class="text-xs font-bold text-[#FACC15]">STEP 1 / 3</div>
+            <h2 class="text-xl font-black text-white">自分の背番号を選んでください</h2>
+            <p class="text-xs text-white/70">背番号から年齢層と負荷（セット数・レスト時間）が自動設定されます。</p>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2.5">
+            ${ROSTER.map((num) => {
+              const active = selectedNum === num;
+              return html`
+                <button
+                  key=${num}
+                  onClick=${() => setState((prev) => ({ ...prev, num }))}
+                  class=${BTN_BASE +
+                  'h-14 text-xl font-black ' +
+                  (active
+                    ? PINK_BTN + 'ring-2 ring-[#FACC15]'
+                    : 'bg-white/10 hover:bg-white/15 text-white border border-white/10')}
+                >
+                  #${num}
+                </button>
+              `;
+            })}
+          </div>
+
+          ${ageKey && ageInfo && ageLoad && html`
+            <div class="rounded-2xl bg-white p-4 text-[#111315] shadow-xl space-y-3">
+              <div class="flex items-center justify-between border-b border-gray-200 pb-2">
+                <div>
+                  <div class="text-xs font-bold text-gray-500">背番号 #${selectedNum} 自動判定</div>
+                  <div class="text-lg font-black text-[#0F291E]">${ageInfo.label}</div>
+                </div>
+                <span class="rounded-full bg-[#0F291E] px-3 py-1 text-xs font-bold text-[#FACC15]">
+                  自動設定完了
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 text-center">
+                <div class="rounded-xl bg-gray-100 p-2.5">
+                  <div class="text-[11px] text-gray-500">基本セット数</div>
+                  <div class="text-lg font-black text-[#111315]">${ageLoad.sets}セット</div>
+                </div>
+                <div class="rounded-xl bg-gray-100 p-2.5">
+                  <div class="text-[11px] text-gray-500">通常レスト</div>
+                  <div class="text-lg font-black text-[#111315]">${ageLoad.rest}秒</div>
+                </div>
+                <div class="rounded-xl bg-gray-100 p-2.5">
+                  <div class="text-[11px] text-gray-500">高負荷レスト</div>
+                  <div class="text-lg font-black text-[#111315]">${ageLoad.highRest}秒</div>
+                </div>
+              </div>
+
+              ${ageKey === 'm40' && html`
+                <div class="flex items-center gap-1.5 text-xs text-gray-600 bg-amber-50 border border-amber-200 rounded-lg p-2">
+                  <${Icon} name="ShieldCheck" className="w-4 h-4 text-amber-600" />
+                  <span>40歳以上・マスターズ層は安全配慮のためレスト上限90秒が適用されます。</span>
+                </div>
+              `}
+            </div>
+
+            <button
+              onClick=${() => goStep(2)}
+              class=${BTN_BASE + PINK_BTN + 'w-full py-4 text-base flex items-center justify-center gap-2'}
+            >
+              <span>次へ：週・回数を選ぶ</span>
+              <${Icon} name="ChevronRight" className="w-5 h-5" />
+            </button>
+          `}
+
+          <div class="rounded-xl bg-white/5 border border-white/10 p-3 text-[11px] text-white/75 flex items-start gap-2">
+            <${Icon} name="RefreshCw" className="w-4 h-4 text-[#FACC15] mt-0.5" />
+            <span>
+              トレーナーが更新した最新メニュー・負荷設定は、アプリを再起動（または再読み込み）した際に自動反映されます。
+            </span>
+          </div>
+        </div>
+      `;
+    }
+
+    function Step2WeekSession({ state, setState, config, goStep, setConfirm, onRetryQueue }) {
+      const num = state.num;
+      const week = state.week;
+      const sess = state.sess;
+      const recWeek = getRecommendedWeek();
+      const isBeforeStart = Date.now() < new Date(2027, 0, 4).getTime();
+      const pendingCount = (state.queue || []).length;
+
+      const isDone = (w, s) => Boolean(state.hist[sessionKey(num, w, s)]);
+      const weekCount = (w) => [1, 2, 3].filter((s) => isDone(w, s)).length;
+
+      const clearKeys = (keys) => {
+        setState((prev) => {
+          const nextHist = { ...prev.hist };
+          const nextChk = { ...prev.chk };
+          keys.forEach((k) => {
+            delete nextHist[k];
+            delete nextChk[k];
+          });
+          return { ...prev, hist: nextHist, chk: nextChk };
+        });
+      };
+
+      const loggedWeeks = Array.from({ length: 22 }, (_, i) => i + 1).filter((w) => weekCount(w) > 0);
+      const phase = PHASES[getPhaseIndex(week)];
+
+      return html`
+        <div class="p-4 space-y-5">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold text-[#FACC15]">STEP 2 / 3</div>
+              <h2 class="text-xl font-black text-white">週と回数を選ぶ（#${num}）</h2>
+            </div>
+            <button
+              onClick=${() => goStep(1)}
+              class="inline-flex items-center gap-1 rounded-lg bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white/80 hover:bg-white/15"
+            >
+              <${Icon} name="UserCheck" className="w-3.5 h-3.5" />
+              <span>背番号変更</span>
+            </button>
+          </div>
+
+          ${pendingCount > 0 && html`
+            <div class="rounded-xl bg-amber-500/20 border border-amber-400/50 p-3 text-xs text-amber-100 flex items-center justify-between gap-2">
+              <div class="flex items-start gap-2">
+                <${Icon} name="CloudOff" className="w-4 h-4 text-amber-300 mt-0.5" />
+                <span>未送信の報告データが ${pendingCount}件 あります。</span>
+              </div>
+              <button
+                onClick=${onRetryQueue}
+                class="shrink-0 rounded-lg bg-amber-400 px-2.5 py-1 text-xs font-black text-[#111315] active:scale-95"
+              >
+                今すぐ再送
+              </button>
+            </div>
+          `}
+
+          <div class="rounded-xl bg-[#163829]/80 border border-white/15 p-3 text-xs text-white/85 flex items-start gap-2">
+            <${Icon} name="RefreshCw" className="w-4 h-4 text-[#FACC15] mt-0.5" />
+            <div>
+              <span class="font-bold text-[#FACC15]">
+                トレーナーが変更した最新メニューは、アプリを再起動（または再読み込み）した際に自動反映されます。
+              </span>
+              ${config.updatedAt && html`
+                <div class="text-[11px] text-white/65 mt-0.5">最終反映日時：${config.updatedAt}</div>
+              `}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-6 gap-1.5">
+            ${Array.from({ length: 22 }, (_, i) => i + 1).map((w) => {
+              const selected = week === w;
+              const cnt = weekCount(w);
+              const isRec = w === recWeek;
+              return html`
+                <button
+                  key=${w}
+                  onClick=${() => setState((prev) => ({ ...prev, week: w }))}
+                  class=${'relative rounded-xl py-2 text-sm font-black transition ' +
+                  (selected
+                    ? PINK_BTN + 'ring-2 ring-[#FACC15]'
+                    : 'bg-white/10 hover:bg-white/15 text-white border border-white/10')}
+                >
+                  <div>W${w}</div>
+                  <div class="text-[9px] tracking-tighter text-[#FACC15]">
+                    ${'●'.repeat(cnt) || '\u00a0'}
+                  </div>
+                  ${isRec && html`
+                    <span class=" -top-1.5 inset-x-0 flex justify-center">
+                      <span class="rounded bg-[#FACC15] px-1 text-[8px] font-black text-[#111315]">
+                        ${isBeforeStart ? '開始週' : '推奨'}
+                      </span>
+                    </span>
+                  `}
+                </button>
+              `;
+            })}
+          </div>
+
+          <div class="rounded-2xl bg-[#163829] border border-[#FACC15]/40 p-3.5 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-[#FACC15] px-2.5 py-0.5 text-xs font-black text-[#111315]">
+                ${phase.code}
+              </span>
+              <span class="font-bold text-white">${phase.name}</span>
+              <span class="text-xs text-white/70">Week ${week}（${formatWeekRange(week)}）</span>
+            </div>
+            <div class="text-xs text-white/60">${phase.weeksText}</div>
+            <div class="text-sm font-bold text-[#FACC15] pt-0.5">${getFocusMessage(week)}</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-white/80">この週の何回目のトレーニング日ですか？</div>
+            <div class="grid grid-cols-3 gap-2">
+              ${[1, 2, 3].map((s) => {
+                const active = sess === s;
+                const done = isDone(week, s);
+                return html`
+                  <button
+                    key=${s}
+                    onClick=${() => setState((prev) => ({ ...prev, sess: s }))}
+                    class=${BTN_BASE +
+                    'py-3 text-sm ' +
+                    (active
+                      ? PINK_BTN + 'ring-2 ring-[#FACC15]'
+                      : 'bg-white/10 hover:bg-white/15 text-white border border-white/10')}
+                  >
+                    ${s}回目${done ? ' ✓' : ''}
+                  </button>
+                `;
+              })}
+            </div>
+          </div>
+
+          <button
+            onClick=${() => goStep(3)}
+            class=${BTN_BASE + PINK_BTN + 'w-full py-4 text-base flex items-center justify-center gap-2'}
+          >
+            <${Icon} name="Play" className="w-5 h-5" />
+            <span>トレーニングを開始する</span>
+          </button>
+
+          <button
+            onClick=${() =>
+              setConfirm({
+                message: `Week ${week}・${sess}回目の完了履歴とセットチェックを消去します。本当に消去しますか？`,
+                onConfirm: () => clearKeys([sessionKey(num, week, sess)])
+              })}
+            class=${BTN_BASE +
+            'w-full py-2.5 text-xs bg-white/5 hover:bg-white/10 text-white/85 border border-white/20 flex items-center justify-center gap-1.5'}
+          >
+            <${Icon} name="RotateCcw" className="w-3.5 h-3.5" />
+            <span>選択中（Week ${week}・${sess}回目）の履歴を消去（リセット）</span>
+          </button>
+
+          <div class="rounded-2xl bg-white p-4 text-[#111315] shadow-xl space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div class="font-black text-sm text-[#0F291E] flex items-center gap-1.5">
+                <${Icon} name="Award" className="w-4 h-4 text-[#EC4899]" />
+                <span>週間完了スタンプ・履歴（#${num}）</span>
+              </div>
+              <span class="text-xs font-bold text-gray-500">
+                全66回中 ${Object.keys(state.hist).filter((k) => k.startsWith(`${num}|`)).length}回完了
+              </span>
+            </div>
+
+            ${loggedWeeks.length === 0
+              ? html`<div class="text-xs text-gray-500 py-2">まだ完了記録はありません。</div>`
+              : html`
+                  <div class="divide-y divide-gray-200">
+                    ${loggedWeeks.map((w) => {
+                      const doneSessions = [1, 2, 3].filter((s) => isDone(w, s));
+                      return html`
+                        <div key=${w} class="py-2.5 flex items-center justify-between gap-2">
+                          <div>
+                            <div class="text-sm font-black text-[#111315]">
+                              Week ${w}
+                              <span class="ml-1.5 text-xs font-normal text-gray-500">
+                                ${formatWeekRange(w)}
+                              </span>
+                            </div>
+                            <div class="text-xs font-bold text-[#EC4899] mt-0.5">
+                              ${doneSessions.map((s) => `${s}回目 ✓`).join(' / ')}
+                            </div>
+                          </div>
+                          <button
+                            onClick=${() =>
+                              setConfirm({
+                                message: `Week ${w} のすべての完了履歴とチェックを消去します。本当に消去しますか？`,
+                                onConfirm: () =>
+                                  clearKeys([1, 2, 3].map((s) => sessionKey(num, w, s)))
+                              })}
+                            class="inline-flex items-center gap-1 rounded-lg border border-red-300 bg-red-50 px-2.5 py-1.5 text-xs font-bold text-red-600 hover:bg-red-100 active:scale-95 transition"
+                          >
+                            <${Icon} name="Trash2" className="w-3.5 h-3.5" />
+                            <span>この週の履歴を消去</span>
+                          </button>
+                        </div>
+                      `;
+                    })}
+                  </div>
+                `}
+          </div>
+        </div>
+      `;
+    }
+
+    function Step3Workout({ state, setState, config, goStep, setConfirm, onFinishReport }) {
+      const num = state.num;
+      const week = state.week;
+      const sess = state.sess;
+      const ageKey = getAgeKey(num);
+      const phaseIdx = getPhaseIndex(week);
+      const phaseKey = `p${phaseIdx + 1}`;
+      const phase = PHASES[phaseIdx];
+      const exercises = config.exercises[phaseKey] || [];
+      const key = sessionKey(num, week, sess);
+      const checks = state.chk[key] || {};
+
+      const [timer, setTimer] = useState(null);
+      const [reportOpen, setReportOpen] = useState(false);
+
+      const totalSets = exercises.reduce(
+        (sum, ex) => sum + computeLoad(config, ageKey, phaseIdx, ex).sets,
+        0
+      );
+      const doneSets = Object.keys(checks).filter((k) => checks[k]).length;
+      const pct = totalSets > 0 ? Math.min(100, (doneSets / totalSets) * 100) : 0;
+
+      useEffect(() => {
+        if (!timer || timer.rem <= 0) return;
+        const id = setTimeout(() => {
+          setTimer((prev) => (prev ? { ...prev, rem: prev.rem - 1 } : null));
+        }, 1000);
+        return () => clearTimeout(id);
+      }, [timer ? timer.rem : -1]);
+
+      useEffect(() => {
+        if (timer && timer.rem === 0) playAlertSound();
+      }, [timer ? timer.rem : -1]);
+
+      const toggleSet = (exId, setIdx, restSec) => {
+        ensureAudio();
+        const itemKey = `${exId}:${setIdx}`;
+        const nextChecked = !checks[itemKey];
+        setState((prev) => ({
+          ...prev,
+          chk: {
+            ...prev.chk,
+            [key]: {
+              ...checks,
+              [itemKey]: nextChecked
+            }
+          }
+        }));
+        if (nextChecked && restSec > 0) {
+          setTimer({ rem: restSec, total: restSec });
+        }
+      };
+
+      const isWarning = timer && timer.rem > 0 && timer.rem <= 10;
+      const isFinished = timer && timer.rem === 0;
+
+      return html`
+        <div class="p-4 space-y-4 pb-44">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold text-[#FACC15]">STEP 3 / 3・トレーニング実践</div>
+            <button
+              onClick=${() => goStep(2)}
+              class="inline-flex items-center gap-1 text-xs font-bold text-white/75 hover:text-white underline"
+            >
+              <${Icon} name="ChevronLeft" className="w-3.5 h-3.5" />
+              <span>週・回数選択へ</span>
+            </button>
+          </div>
+
+          <div class="rounded-2xl bg-[#163829] border border-[#FACC15]/40 p-3.5 space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded-full bg-[#FACC15] px-2.5 py-0.5 text-xs font-black text-[#111315]">
+                ${phase.code}
+              </span>
+              <span class="font-bold text-white">${phase.name}</span>
+            </div>
+            <div class="text-xs text-white/75">
+              #${num}（${AGE_GROUPS[ageKey].label}）・Week ${week}（${formatWeekRange(week)}）・${sess}回目
+            </div>
+            <div class="text-sm font-bold text-[#FACC15] pt-0.5">${getFocusMessage(week)}</div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 rounded-xl bg-white/5 border border-white/10 p-2.5">
+            <div class="flex-1">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-bold text-white/80">セット達成率</span>
+                <span class="font-black text-[#F472B6]">${doneSets} / ${totalSets} セット</span>
+              </div>
+              <div class="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  class="h-full bg-[#EC4899] transition-all duration-300"
+                  style=${{ width: `${pct}%` }}
+                ></div>
+              </div>
+            </div>
+            <button
+              onClick=${() =>
+                setConfirm({
+                  message: `Week ${week}・${sess}回目のチェック状態をすべて初期化しますか？`,
+                  onConfirm: () => {
+                    setTimer(null);
+                    setState((prev) => {
+                      const nextChk = { ...prev.chk };
+                      delete nextChk[key];
+                      return { ...prev, chk: nextChk };
+                    });
+                  }
+                })}
+              class="inline-flex items-center gap-1 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-xs font-bold text-white hover:bg-white/15 active:scale-95 transition"
+            >
+              <${Icon} name="RotateCcw" className="w-3.5 h-3.5" />
+              <span>この回の記録をリセット</span>
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${exercises.map((ex, idx) => {
+              const load = computeLoad(config, ageKey, phaseIdx, ex);
+              return html`
+                <div key=${ex.id} class="rounded-2xl bg-white p-4 text-[#111315] shadow-lg space-y-2.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <div class="text-[11px] font-bold text-gray-400">種目 ${idx + 1}</div>
+                      <div class="text-base font-black leading-snug text-[#111315]">${ex.name}</div>
+                      <div class="text-xs font-bold text-gray-600 mt-0.5">${ex.prescription}</div>
+                    </div>
+                    <span
+                      class=${'shrink-0 rounded-full px-2.5 py-1 text-[11px] font-black ' +
+                      (ex.isHighLoad
+                        ? 'bg-[#FACC15] text-[#111315]'
+                        : 'bg-gray-200 text-gray-700')}
+                    >
+                      ${ex.isHighLoad ? '高負荷' : '通常'} レスト${load.rest}秒
+                    </span>
+                  </div>
+
+                  ${isLateWeek(week) && ex.lateNote && html`
+                    <div class="rounded-xl bg-pink-50 border border-pink-200 px-3 py-1.5 text-xs font-bold text-[#EC4899]">
+                      ${ex.lateNote}
+                    </div>
+                  `}
+
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    ${Array.from({ length: load.sets }, (_, sIdx) => {
+                      const checked = Boolean(checks[`${ex.id}:${sIdx}`]);
+                      return html`
+                        <button
+                          key=${sIdx}
+                          onClick=${() => toggleSet(ex.id, sIdx, load.rest)}
+                          class=${'h-11 w-11 rounded-full text-sm font-black active:scale-90 transition flex items-center justify-center ' +
+                          (checked
+                            ? 'bg-[#EC4899] text-white shadow-md shadow-[#EC4899]/30'
+                            : 'bg-gray-200 hover:bg-gray-300 text-gray-700')}
+                        >
+                          ${checked ? html`<${Icon} name="Check" className="w-5 h-5" />` : sIdx + 1}
+                        </button>
+                      `;
+                    })}
+                    <span class="text-xs font-bold text-gray-500 ml-1">${load.sets}セット</span>
+
+                    ${ex.videoUrl && html`
+                      <a
+                        href=${ex.videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ml-auto inline-flex items-center gap-1.5 rounded-xl bg-[#0F291E] hover:bg-[#163829] px-3 py-2 text-xs font-bold text-white transition"
+                      >
+                        <${Icon} name="PlayCircle" className="w-4 h-4 text-[#FACC15]" />
+                        <span>動画を見る</span>
+                      </a>
+                    `}
+                  </div>
+                </div>
+              `;
+            })}
+          </div>
+
+          <button
+            onClick=${() => setReportOpen(true)}
+            class=${BTN_BASE + PINK_BTN + 'w-full py-4 text-base flex items-center justify-center gap-2'}
+          >
+            <${Icon} name="Flag" className="w-5 h-5" />
+            <span>本日のトレーニングを終了する</span>
+          </button>
+
+          ${timer && html`
+            <div
+              class=${'fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md rounded-t-3xl p-4 shadow-2xl transition-colors ' +
+              (isWarning
+                ? 'bg-[#FACC15] text-[#111315]'
+                : 'bg-[#111315] text-white border-t-2 border-[#EC4899]')}
+              style=${{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))' }}
+            >
+              <div class="flex items-center justify-between text-xs font-black">
+                <span class="flex items-center gap-1">
+                  <${Icon} name="Timer" className="w-4 h-4" />
+                  <span>
+                    ${isFinished
+                      ? 'レスト終了！次のセットへ'
+                      : isWarning
+                        ? '残り10秒以内！準備してください'
+                        : 'REST TIMER'}
+                  </span>
+                </span>
+                <span class="opacity-75">設定 ${timer.total}秒</span>
+              </div>
+
+              <div
+                class=${'my-1 text-center text-6xl font-black tabular-nums tracking-tight ' +
+                (isWarning ? 'animate-pulse text-[#111315]' : isFinished ? 'text-[#FACC15]' : 'text-white')}
+              >
+                ${formatMMSS(timer.rem)}
+              </div>
+
+              <div class="my-2.5 h-2 w-full overflow-hidden rounded-full bg-black/20">
+                <div
+                  class=${'h-full transition-all duration-500 ' + (isWarning ? 'bg-[#111315]' : 'bg-[#EC4899]')}
+                  style=${{
+                    width: `${timer.total > 0 ? Math.max(0, (timer.rem / timer.total) * 100) : 0}%`
+                  }}
+                ></div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button
+                  onClick=${() => setTimer((t) => (t ? { ...t, rem: Math.max(0, t.rem - 15) } : null))}
+                  class=${BTN_BASE +
+                  (isWarning ? 'bg-black/15 text-[#111315]' : 'bg-white/15 text-white') +
+                  ' py-2.5 text-sm'}
+                >
+                  -15秒
+                </button>
+                <button
+                  onClick=${() =>
+                    setTimer((t) =>
+                      t ? { ...t, rem: t.rem + 15, total: Math.max(t.total, t.rem + 15) } : null
+                    )}
+                  class=${BTN_BASE +
+                  (isWarning ? 'bg-black/15 text-[#111315]' : 'bg-white/15 text-white') +
+                  ' py-2.5 text-sm'}
+                >
+                  +15秒
+                </button>
+                <button
+                  onClick=${() => setTimer(null)}
+                  class=${BTN_BASE + PINK_BTN + 'py-2.5 text-sm'}
+                >
+                  閉じる
+                </button>
+              </div>
+            </div>
+          `}
+
+          ${reportOpen && html`
+            <${ReportModal}
+              onClose=${() => setReportOpen(false)}
+              onSubmit=${async (payload) => {
+                await onFinishReport(payload);
+                setTimer(null);
+                setReportOpen(false);
+              }}
+            />
+          `}
+        </div>
+      `;
+    }
+
+    function ReportModal({ onClose, onSubmit }) {
+      const [rpe, setRpe] = useState(5);
+      const [hasPain, setHasPain] = useState(false);
+      const [parts, setParts] = useState([]);
+      const [painNote, setPainNote] = useState('');
+      const [question, setQuestion] = useState('');
+      const [submitting, setSubmitting] = useState(false);
+
+      const togglePart = (part) => {
+        setParts((prev) => (prev.includes(part) ? prev.filter((p) => p !== part) : [...prev, part]));
+      };
+
+      const handleSend = async () => {
+        if (submitting) return;
+        setSubmitting(true);
+        await onSubmit({
+          rpe,
+          pain: hasPain ? '有' : '無',
+          painParts: hasPain ? parts.join('、') : '',
+          painNote: hasPain ? painNote.trim() : '',
+          question: question.trim()
+        });
+        setSubmitting(false);
+      };
+
+      return html`
+        <div class="fixed inset-0 z-40 flex items-end sm:items-center justify-center bg-black/75 p-0 sm:p-4">
+          <div class="max-h-[92vh] w-full max-w-md overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-white p-5 text-[#111315] shadow-2xl space-y-5">
+            <div class="flex items-center justify-between border-b border-gray-200 pb-3">
+              <h3 class="text-lg font-black text-[#0F291E]">トレーニング終了報告</h3>
+              <button
+                onClick=${onClose}
+                disabled=${submitting}
+                class="rounded-full p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700"
+              >
+                <${Icon} name="X" className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-sm font-black text-[#111315]">主観的運動強度（RPE 1〜10）</label>
+                <span class="rounded-full bg-pink-50 px-2.5 py-0.5 text-xs font-bold text-[#EC4899]">
+                  ${RPE_LABELS[rpe]}
+                </span>
+              </div>
+              <div class="text-center py-1">
+                <span class="text-5xl font-black text-[#EC4899] tabular-nums">${rpe}</span>
+                <span class="text-base font-bold text-gray-500"> / 10</span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="10"
+                step="1"
+                value=${rpe}
+                onInput=${(e) => setRpe(Number(e.target.value))}
+                class="w-full cursor-pointer"
+              />
+              <div class="flex justify-between text-[11px] font-bold text-gray-500">
+                <span>1：とても楽</span>
+                <span>5：きつい</span>
+                <span>10：限界</span>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <label class="block text-sm font-black text-[#111315]">痛み・違和感の有無</label>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick=${() => setHasPain(false)}
+                  class=${BTN_BASE +
+                  'py-3 text-sm ' +
+                  (!hasPain ? 'bg-[#0F291E] text-white' : 'bg-gray-100 text-gray-700')}
+                >
+                  無（問題なし）
+                </button>
+                <button
+                  type="button"
+                  onClick=${() => setHasPain(true)}
+                  class=${BTN_BASE +
+                  'py-3 text-sm ' +
+                  (hasPain ? 'bg-red-600 text-white' : 'bg-gray-100 text-gray-700')}
+                >
+                  有（痛み・違和感あり）
+                </button>
+              </div>
+
+              ${hasPain && html`
+                <div class="mt-3 rounded-2xl bg-red-50 border border-red-200 p-3 space-y-2.5">
+                  <div class="text-xs font-black text-red-700">気になる部位を選択（複数可）</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${PAIN_PARTS.map((part) => {
+                      const active = parts.includes(part);
+                      return html`
+                        <button
+                          key=${part}
+                          type="button"
+                          onClick=${() => togglePart(part)}
+                          class=${'rounded-full px-3 py-1 text-xs font-bold transition ' +
+                          (active
+                            ? 'bg-red-600 text-white'
+                            : 'bg-white text-gray-700 border border-red-200')}
+                        >
+                          ${part}
+                        </button>
+                      `;
+                    })}
+                  </div>
+                  <textarea
+                    value=${painNote}
+                    onInput=${(e) => setPainNote(e.target.value)}
+                    placeholder="痛みの種類や動作時の感覚などを記入してください"
+                    class="h-20 w-full rounded-xl border border-red-200 bg-white p-2.5 text-sm text-[#111315] focus:outline-none focus:border-red-500"
+                  ></textarea>
+                </div>
+              `}
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-sm font-black text-[#111315]">
+                その他の質問事項・トレーナーへの連絡（任意）
+              </label>
+              <textarea
+                value=${question}
+                onInput=${(e) => setQuestion(e.target.value)}
+                placeholder="フォームの質問やコンディションの連絡があれば記入してください"
+                class="h-20 w-full rounded-xl border border-gray-300 bg-white p-2.5 text-sm text-[#111315] focus:outline-none focus:border-[#EC4899]"
+              ></textarea>
+            </div>
+
+            <button
+              type="button"
+              disabled=${submitting}
+              onClick=${handleSend}
+              class=${BTN_BASE +
+              PINK_BTN +
+              'w-full py-4 text-base disabled:opacity-50 flex items-center justify-center gap-2'}
+            >
+              <${Icon} name="Send" className="w-4 h-4" />
+              <span>${submitting ? 'スプレッドシートへ送信中…' : '報告を送信して完了する'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function CompletionScreen({ result, onClose }) {
+      const effects = ['🏆', '⚽', '✨', '💪', '🎉'];
+      const isSent = result && result.ok;
+      return html`
+        <div class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0F291E] p-6 text-center overflow-hidden">
+          ${effects.map((emoji, idx) => html`
+            <span
+              key=${idx}
+              class="animate-float pointer-events-none absolute bottom-1/4 text-3xl"
+              style=${{ left: `${10 + idx * 19}%`, animationDelay: `${idx * 0.35}s` }}
+            >
+              ${emoji}
+            </span>
+          `)}
+
+          <div class="animate-pop text-7xl">${isSent ? '🏆' : '💾'}</div>
+          <h2 class="animate-pop mt-4 text-3xl font-black text-white">
+            トレーニングお疲れ様でした！
+          </h2>
+          <p class="mt-2 text-base font-bold text-[#FACC15]">
+            今日の積み重ねがシーズンの強さになります
+          </p>
+
+          ${isSent
+            ? html`
+                <p class="mt-3 max-w-xs text-xs text-emerald-300 font-bold leading-relaxed">
+                  スプレッドシートへの記録完了を確認しました（記録行: ${result.row || '済'}）。
+                </p>
+              `
+            : html`
+                <div class="mt-3 max-w-xs rounded-xl bg-amber-500/20 border border-amber-400/50 p-3 text-xs text-amber-100 leading-relaxed space-y-1">
+                  <div class="font-bold text-amber-300">端末内に一時保存しました（未送信）</div>
+                  <div>${(result && result.error) || 'スプレッドシートへの反映を確認できませんでした。'}</div>
+                  <div class="text-[11px] opacity-85">次回起動時または「今すぐ再送」ボタンで自動送信されます。</div>
+                </div>
+              `}
+
+          <button
+            onClick=${onClose}
+            class=${BTN_BASE + PINK_BTN + 'mt-8 px-8 py-3.5 text-base'}
+          >
+            週間履歴へ戻る
+          </button>
+        </div>
+      `;
+    }
+
+    function AdminPassModal({ expectedHash, onSuccess, onClose }) {
+      const [pass, setPass] = useState('');
+      const [err, setErr] = useState(false);
+      const [checking, setChecking] = useState(false);
+
+      const verify = async (e) => {
+        e.preventDefault();
+        if (checking) return;
+        setChecking(true);
+        const targetHash = expectedHash || (await INIT_ADMIN_HASH_PROMISE);
+        const inputHash = await sha256Hex(pass);
+        setChecking(false);
+        if (inputHash === targetHash) {
+          onSuccess();
+        } else {
+          setErr(true);
+        }
+      };
+
+      return html`
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5">
+          <form
+            onSubmit=${verify}
+            class="w-full max-w-xs rounded-2xl bg-white p-5 text-[#111315] shadow-2xl space-y-4"
+          >
+            <div class="flex items-center gap-2 font-black text-[#0F291E]">
+              <${Icon} name="ShieldAlert" className="w-5 h-5 text-[#EC4899]" />
+              <span>管理者パスコード認証</span>
+            </div>
+            <input
+              type="password"
+              value=${pass}
+              onInput=${(e) => {
+                setPass(e.target.value);
+                setErr(false);
+              }}
+              placeholder="管理者パスコード"
+              autoFocus
+              class="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-[#111315]"
+            />
+            ${err && html`<div class="text-xs font-bold text-red-600">パスコードが違います。</div>`}
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick=${onClose}
+                class=${BTN_BASE + 'bg-gray-200 text-gray-700 py-2.5 text-sm'}
+              >
+                キャンセル
+              </button>
+              <button
+                type="submit"
+                disabled=${checking}
+                class=${BTN_BASE + PINK_BTN + 'py-2.5 text-sm disabled:opacity-50'}
+              >
+                ${checking ? '確認中…' : '開く'}
+              </button>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    function TrainerEditor({ config, onSaveAndPublish, onClose, setConfirm, onLockEntry }) {
+      const [draft, setDraft] = useState(() => cloneObj(config));
+      const [newEntryPass, setNewEntryPass] = useState('');
+      const [newAdminPass, setNewAdminPass] = useState('');
+      const [tab, setTab] = useState(0);
+      const [saving, setSaving] = useState(false);
+      const [testing, setTesting] = useState(false);
+      const [notice, setNotice] = useState(null);
+
+      const mutate = (fn) => {
+        setDraft((prev) => {
+          const next = cloneObj(prev);
+          fn(next);
+          return next;
+        });
+      };
+
+      const tabs = ['P1', 'P2', 'P3', 'P4', '負荷・接続', '初期化'];
+      const phaseKeys = ['p1', 'p2', 'p3', 'p4'];
+
+      const buildStampedConfig = async () => {
+        const next = { ...draft, updatedAt: new Date().toLocaleString('ja-JP') };
+        if (newEntryPass.trim()) {
+          next.entryPassHash = await sha256Hex(newEntryPass.trim());
+        }
+        if (newAdminPass.trim()) {
+          next.adminPassHash = await sha256Hex(newAdminPass.trim());
+        }
+        return next;
+      };
+
+      const handleTestGas = async () => {
+        if (testing) return;
+        setTesting(true);
+        setNotice(null);
+        const res = await callGasJsonp(draft.webhookUrl, { action: 'ping' }, 12000);
+        setTesting(false);
+        if (res.ok) {
+          setNotice({
+            ok: true,
+            text: `接続成功！スプレッドシート「${res.data.spreadsheetName || '接続済'}」と正常に通信できました（${res.data.serverTime}）。`
+          });
+        } else {
+          setNotice({
+            ok: false,
+            text: `接続失敗：${res.error}`
+          });
+        }
+      };
+
+      const handleSave = async () => {
+        if (saving) return;
+        setSaving(true);
+        const stamped = await buildStampedConfig();
+        setDraft(stamped);
+        setNewEntryPass('');
+        setNewAdminPass('');
+        const res = await onSaveAndPublish(stamped);
+        setSaving(false);
+        if (res.ok) {
+          setNotice({
+            ok: true,
+            text: '保存し、スプレッドシート「設定マスタ」へ書き込み完了しました。アプリ再起動時に自動反映されます。'
+          });
+        } else {
+          setNotice({
+            ok: false,
+            text: `端末内には保存しましたが、スプレッドシート配信に失敗しました：${res.error}`
+          });
+        }
+      };
+
+      return html`
+        <div class="fixed inset-0 z-50 overflow-y-auto bg-[#111315] text-white">
+          <div class="mx-auto max-w-md p-4 pb-24 space-y-4">
+            <div class="flex items-center justify-between gap-2 border-b border-white/15 pb-3">
+              <div>
+                <div class="text-[11px] font-bold text-[#FACC15]">HIDDEN TRAINER MODE</div>
+                <h2 class="text-base font-black text-white">メニュー＆負荷カスタム設定</h2>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button
+                  disabled=${saving}
+                  onClick=${handleSave}
+                  class=${BTN_BASE + PINK_BTN + 'px-3.5 py-2 text-xs disabled:opacity-50'}
+                >
+                  ${saving ? '配信中…' : '保存して配信'}
+                </button>
+                <button
+                  onClick=${onClose}
+                  class=${BTN_BASE + 'bg-white/10 hover:bg-white/15 px-3 py-2 text-xs text-white'}
+                >
+                  閉じる
+                </button>
+              </div>
+            </div>
+
+            ${notice && html`
+              <div
+                class=${'rounded-xl border px-3 py-2 text-xs font-bold leading-relaxed ' +
+                (notice.ok
+                  ? 'bg-emerald-500/15 border-emerald-400/40 text-emerald-300'
+                  : 'bg-red-500/15 border-red-400/40 text-red-200')}
+              >
+                ${notice.text}
+              </div>
+            `}
+
+            <div class="grid grid-cols-6 gap-1">
+              ${tabs.map((label, idx) => html`
+                <button
+                  key=${label}
+                  onClick=${() => {
+                    setTab(idx);
+                    setNotice(null);
+                  }}
+                  class=${'rounded-lg py-2 text-[11px] font-black transition ' +
+                  (tab === idx
+                    ? 'bg-[#FACC15] text-[#111315]'
+                    : 'bg-white/10 text-white/80 hover:bg-white/15')}
+                >
+                  ${label}
+                </button>
+              `)}
+            </div>
+
+            ${tab < 4 && html`
+              <div class="space-y-3">
+                <div class="text-xs font-bold text-[#FACC15]">
+                  ${PHASES[tab].code}（${PHASES[tab].name}）種目編集
+                </div>
+
+                ${draft.exercises[phaseKeys[tab]].map((ex, idx) => html`
+                  <div key=${ex.id} class="rounded-2xl bg-white/10 border border-white/10 p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="text-xs font-black text-[#FACC15]">種目 ${idx + 1}</span>
+                      <button
+                        onClick=${() =>
+                          mutate((d) => {
+                            d.exercises[phaseKeys[tab]].splice(idx, 1);
+                          })}
+                        class="text-xs font-bold text-red-400 hover:text-red-300"
+                      >
+                        削除
+                      </button>
+                    </div>
+                    <input
+                      class=${INPUT_CLS}
+                      value=${ex.name}
+                      placeholder="種目名"
+                      onInput=${(e) =>
+                        mutate((d) => {
+                          d.exercises[phaseKeys[tab]][idx].name = e.target.value;
+                        })}
+                    />
+                    <input
+                      class=${INPUT_CLS}
+                      value=${ex.prescription}
+                      placeholder="回数・秒数（例：10回/左右）"
+                      onInput=${(e) =>
+                        mutate((d) => {
+                          d.exercises[phaseKeys[tab]][idx].prescription = e.target.value;
+                        })}
+                    />
+                    <input
+                      class=${INPUT_CLS}
+                      value=${ex.lateNote}
+                      placeholder="後半週の意識ポイント（任意）"
+                      onInput=${(e) =>
+                        mutate((d) => {
+                          d.exercises[phaseKeys[tab]][idx].lateNote = e.target.value;
+                        })}
+                    />
+                    <select
+                      class=${INPUT_CLS}
+                      value=${ex.isHighLoad ? '1' : '0'}
+                      onChange=${(e) =>
+                        mutate((d) => {
+                          d.exercises[phaseKeys[tab]][idx].isHighLoad = e.target.value === '1';
+                        })}
+                    >
+                      <option value="0">通常レスト</option>
+                      <option value="1">高負荷レスト</option>
+                    </select>
+                    <input
+                      class=${INPUT_CLS}
+                      value=${ex.videoUrl}
+                      placeholder="参考動画URL（https://...）"
+                      onInput=${(e) =>
+                        mutate((d) => {
+                          d.exercises[phaseKeys[tab]][idx].videoUrl = e.target.value;
+                        })}
+                    />
+                  </div>
+                `)}
+
+                <button
+                  onClick=${() =>
+                    mutate((d) => {
+                      d.exercises[phaseKeys[tab]].push({
+                        id: `${phaseKeys[tab]}-${Date.now()}`,
+                        name: '新規種目',
+                        prescription: '10回',
+                        lateNote: '',
+                        isHighLoad: false,
+                        videoUrl: ''
+                      });
+                    })}
+                  class=${BTN_BASE + 'w-full py-2.5 text-xs border border-[#FACC15] text-[#FACC15] hover:bg-[#FACC15]/10'}
+                >
+                  ＋ 種目を追加
+                </button>
+              </div>
+            `}
+
+            ${tab === 4 && html`
+              <div class="space-y-4">
+                <div class="rounded-2xl bg-white/10 border border-[#FACC15]/40 p-3.5 space-y-2.5">
+                  <div class="text-xs font-black text-[#FACC15]">Google Apps Script（GAS）接続設定</div>
+                  <input
+                    class=${INPUT_CLS}
+                    value=${draft.webhookUrl}
+                    placeholder="https://script.google.com/macros/s/.../exec"
+                    onInput=${(e) =>
+                      mutate((d) => {
+                        d.webhookUrl = e.target.value.trim();
+                      })}
+                  />
+                  <button
+                    type="button"
+                    disabled=${testing}
+                    onClick=${handleTestGas}
+                    class=${BTN_BASE + 'w-full py-2.5 text-xs bg-[#FACC15] text-[#111315] disabled:opacity-50'}
+                  >
+                    ${testing ? '接続テスト実行中…' : 'GAS接続＆スプレッドシート疎通テスト'}
+                  </button>
+                </div>
+
+                ${Object.keys(AGE_GROUPS).map((aKey) => html`
+                  <div key=${aKey} class="rounded-2xl bg-white/10 border border-white/10 p-3.5 space-y-2">
+                    <div class="text-sm font-black text-white">${AGE_GROUPS[aKey].label}</div>
+                    <div class="grid grid-cols-3 gap-2 text-xs">
+                      <label class="space-y-1 text-white/75">
+                        <span>セット数</span>
+                        <input
+                          type="number"
+                          min="1"
+                          max="10"
+                          class=${INPUT_CLS}
+                          value=${draft.age[aKey].sets}
+                          onInput=${(e) =>
+                            mutate((d) => {
+                              d.age[aKey].sets = Math.max(1, Number(e.target.value) || 1);
+                            })}
+                        />
+                      </label>
+                      <label class="space-y-1 text-white/75">
+                        <span>通常レスト(秒)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max="300"
+                          class=${INPUT_CLS}
+                          value=${draft.age[aKey].rest}
+                          onInput=${(e) =>
+                            mutate((d) => {
+                              d.age[aKey].rest = Math.max(0, Number(e.target.value) || 0);
+                            })}
+                        />
+                      </label>
+                      <label class="space-y-1 text-white/75">
+                        <span>高負荷(秒)</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max="300"
+                          class=${INPUT_CLS}
+                          value=${draft.age[aKey].highRest}
+                          onInput=${(e) =>
+                            mutate((d) => {
+                              d.age[aKey].highRest = Math.max(0, Number(e.target.value) || 0);
+                            })}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                `)}
+
+                <div class="rounded-2xl bg-white/10 border border-white/10 p-3.5 space-y-3">
+                  <label class="block text-xs font-bold text-white/80 space-y-1">
+                    <span>Phase 4（Week 19〜22）全年齢層セット数</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="10"
+                      class=${INPUT_CLS}
+                      value=${draft.phase4Sets}
+                      onInput=${(e) =>
+                        mutate((d) => {
+                          d.phase4Sets = Math.max(1, Number(e.target.value) || 1);
+                        })}
+                    />
+                  </label>
+
+                  <label class="block text-xs font-bold text-white/80 space-y-1">
+                    <span>新しい入場パスワード（変更する場合のみ入力）</span>
+                    <input
+                      type="password"
+                      placeholder="変更しない場合は空欄のまま"
+                      class=${INPUT_CLS}
+                      value=${newEntryPass}
+                      onInput=${(e) => setNewEntryPass(e.target.value)}
+                    />
+                  </label>
+
+                  <label class="block text-xs font-bold text-white/80 space-y-1">
+                    <span>新しい管理者パスコード（変更する場合のみ入力）</span>
+                    <input
+                      type="password"
+                      placeholder="変更しない場合は空欄のまま"
+                      class=${INPUT_CLS}
+                      value=${newAdminPass}
+                      onInput=${(e) => setNewAdminPass(e.target.value)}
+                    />
+                  </label>
+
+                  <button
+                    onClick=${async () => {
+                      const stamped = await buildStampedConfig();
+                      await onSaveAndPublish(stamped);
+                      onLockEntry();
+                      onClose();
+                    }}
+                    class=${BTN_BASE + 'w-full py-2.5 text-xs bg-white/15 hover:bg-white/20 text-white'}
+                  >
+                    配信して入場ロックを有効化し閉じる
+                  </button>
+                </div>
+              </div>
+            `}
+
+            ${tab === 5 && html`
+              <div class="rounded-2xl bg-white/10 border border-white/10 p-4 space-y-3">
+                <div class="text-xs font-black text-white">初期マスターデータへ戻す</div>
+                <p class="text-[11px] text-white/70 leading-relaxed">
+                  メニュー・負荷・認証ハッシュを初期状態に戻します。「保存して配信」を押すと確定します。
+                </p>
+                <button
+                  onClick=${() =>
+                    setConfirm({
+                      message: 'メニュー・負荷・認証設定を初期マスターデータに戻します。よろしいですか？',
+                      onConfirm: () => {
+                        setDraft(createDefaultConfig());
+                        setNewEntryPass('');
+                        setNewAdminPass('');
+                        setNotice({
+                          ok: true,
+                          text: '初期マスターデータに戻しました。「保存して配信」を押すと確定します。'
+                        });
+                      }
+                    })}
+                  class=${BTN_BASE +
+                  'w-full py-3 text-xs border border-red-400 text-red-300 hover:bg-red-500/10'}
+                >
+                  初期マスターデータにリセット
+                </button>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function App() {
+      const [config, setConfig] = useState(() => {
+        const def = createDefaultConfig();
+        const saved = loadJSON(STORAGE_KEYS.CONFIG, {});
+        return mergeConfig(saved, def);
+      });
+
+      const [unlocked, setUnlocked] = useState(() => Boolean(loadJSON(STORAGE_KEYS.AUTH, false)));
+
+      const [state, setState] = useState(() => ({
+        num: null,
+        week: getRecommendedWeek(),
+        sess: 1,
+        hist: {},
+        chk: {},
+        queue: [],
+        ...loadJSON(STORAGE_KEYS.STATE, {})
+      }));
+
+      const [step, setStep] = useState(() => (state.num ? 2 : 1));
+      const [confirm, setConfirm] = useState(null);
+      const [adminGateOpen, setAdminGateOpen] = useState(false);
+      const [editorOpen, setEditorOpen] = useState(false);
+      const [completionResult, setCompletionResult] = useState(null);
+
+      const tapTracker = useRef({ count: 0, lastMs: 0 });
+
+      useEffect(() => {
+        saveJSON(STORAGE_KEYS.STATE, state);
+      }, [state]);
+
+      const sendPayloadToGas = async (bodyObj, epOverride) => {
+        const ep = epOverride || config.webhookUrl || decodeEndpoint();
+        return await callGasJsonp(
+          ep,
+          {
+            action: 'submit',
+            data: JSON.stringify(bodyObj)
+          },
+          15000
+        );
+      };
+
+      const fetchRemoteConfig = async () => {
+        const ep = config.webhookUrl || decodeEndpoint();
+        const res = await callGasJsonp(ep, {}, 12000);
+        if (res.ok && res.data && res.data.config) {
+          const merged = mergeConfig(
+            {
+              ...res.data.config,
+              updatedAt: res.data.updatedAt || res.data.config.updatedAt || ''
+            },
+            config
+          );
+          setConfig(merged);
+          saveJSON(STORAGE_KEYS.CONFIG, merged);
+        }
+      };
+
+      const flushQueue = async () => {
+        if (!state.queue || state.queue.length === 0) return;
+        const remaining = [];
+        for (const item of state.queue) {
+          const res = await sendPayloadToGas(item);
+          if (!res.ok) remaining.push(item);
+        }
+        if (remaining.length !== state.queue.length) {
+          setState((prev) => ({ ...prev, queue: remaining }));
+        }
+      };
+
+      useEffect(() => {
+        if (unlocked) {
+          fetchRemoteConfig();
+          flushQueue();
+        }
+      }, [unlocked]);
+
+      const handleUnlock = () => {
+        setUnlocked(true);
+        saveJSON(STORAGE_KEYS.AUTH, true);
+      };
+
+      const handleLockEntry = () => {
+        setUnlocked(false);
+        saveJSON(STORAGE_KEYS.AUTH, false);
+      };
+
+      const handleSaveAndPublishConfig = async (nextCfg) => {
+        setConfig(nextCfg);
+        saveJSON(STORAGE_KEYS.CONFIG, nextCfg);
+        return await sendPayloadToGas(
+          {
+            type: 'save_config',
+            config: nextCfg
+          },
+          nextCfg.webhookUrl
+        );
+      };
+
+      const goStep = (nextStep) => {
+        setStep(nextStep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const handleLogoTap = () => {
+        const now = Date.now();
+        const tracker = tapTracker.current;
+        if (now - tracker.lastMs < 1500) {
+          tracker.count += 1;
+        } else {
+          tracker.count = 1;
+        }
+        tracker.lastMs = now;
+
+        if (tracker.count >= 5) {
+          tracker.count = 0;
+          setAdminGateOpen(true);
+        }
+      };
+
+      const handleFinishReport = async ({ rpe, pain, painParts, painNote, question }) => {
+        const ageKey = getAgeKey(state.num);
+        const payload = {
+          type: 'report',
+          num: state.num,
+          ageGroup: AGE_GROUPS[ageKey].label,
+          week: state.week,
+          session: state.sess,
+          at: new Date().toISOString(),
+          rpe,
+          pain,
+          painParts,
+          painNote,
+          question
+        };
+
+        const res = await sendPayloadToGas(payload);
+        const k = sessionKey(state.num, state.week, state.sess);
+
+        setState((prev) => ({
+          ...prev,
+          hist: {
+            ...prev.hist,
+            [k]: { at: payload.at, rpe }
+          },
+          queue: res.ok ? prev.queue : [...(prev.queue || []), payload]
+        }));
+
+        setCompletionResult(res);
+      };
+
+      if (!unlocked) {
+        return html`
+          <${AccessGate}
+            expectedHash=${config.entryPassHash}
+            onUnlock=${handleUnlock}
+          />
+        `;
+      }
+
+      const completedSessionsForPlayer = state.num
+        ? Object.keys(state.hist).filter((k) => k.startsWith(`${state.num}|`)).length
+        : 0;
+      const overallProgressPct = Math.min(100, Math.round((completedSessionsForPlayer / 66) * 100));
+
+      return html`
+        <div class="mx-auto min-h-screen max-w-md bg-gradient-to-b from-[#163829] via-[#0F291E] to-[#111315] text-white shadow-2xl">
+          <header class="sticky top-0 z-20 bg-[#0F291E]/95 backdrop-blur border-b border-white/10 px-4 py-3">
+            <div class="flex items-start justify-between gap-2">
+              <button
+                type="button"
+                onClick=${handleLogoTap}
+                class="text-left text-xs font-black leading-snug text-[#FACC15] active:scale-95 transition select-none"
+              >
+                ${PROGRAM_TITLE}
+              </button>
+              ${state.num && html`
+                <span class="shrink-0 rounded-full bg-[#EC4899]/20 border border-[#EC4899]/50 px-2.5 py-0.5 text-xs font-black text-white">
+                  #${state.num}
+                </span>
+              `}
+            </div>
+
+            <div class="mt-2.5 flex items-center gap-2.5">
+              <div class="h-2 flex-1 overflow-hidden rounded-full bg-white/15">
+                <div
+                  class="h-full bg-[#EC4899] transition-all duration-300"
+                  style=${{ width: `${overallProgressPct}%` }}
+                ></div>
+              </div>
+              <span class="text-[11px] font-bold text-white/80 tabular-nums">
+                全体進捗 ${overallProgressPct}%
+              </span>
+            </div>
+          </header>
+
+          ${step === 1 && html`
+            <${Step1Jersey}
+              state=${state}
+              setState=${setState}
+              config=${config}
+              goStep=${goStep}
+            />
+          `}
+
+          ${step === 2 && state.num && html`
+            <${Step2WeekSession}
+              state=${state}
+              setState=${setState}
+              config=${config}
+              goStep=${goStep}
+              setConfirm=${setConfirm}
+              onRetryQueue=${flushQueue}
+            />
+          `}
+
+          ${step === 3 && state.num && html`
+            <${Step3Workout}
+              state=${state}
+              setState=${setState}
+              config=${config}
+              goStep=${goStep}
+              setConfirm=${setConfirm}
+              onFinishReport=${handleFinishReport}
+            />
+          `}
+
+          ${confirm && html`
+            <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5">
+              <div class="w-full max-w-xs rounded-2xl bg-white p-5 text-[#111315] shadow-2xl space-y-4">
+                <div class="text-sm font-bold leading-relaxed">${confirm.message}</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    onClick=${() => setConfirm(null)}
+                    class=${BTN_BASE + 'bg-gray-200 text-gray-700 py-2.5 text-sm'}
+                  >
+                    キャンセル
+                  </button>
+                  <button
+                    onClick=${() => {
+                      confirm.onConfirm();
+                      setConfirm(null);
+                    }}
+                    class=${BTN_BASE + 'bg-red-600 text-white py-2.5 text-sm'}
+                  >
+                    実行する
+                  </button>
+                </div>
+              </div>
+            </div>
+          `}
+
+          ${adminGateOpen && html`
+            <${AdminPassModal}
+              expectedHash=${config.adminPassHash}
+              onSuccess=${() => {
+                setAdminGateOpen(false);
+                setEditorOpen(true);
+              }}
+              onClose=${() => setAdminGateOpen(false)}
+            />
+          `}
+
+          ${editorOpen && html`
+            <${TrainerEditor}
+              config=${config}
+              onSaveAndPublish=${handleSaveAndPublishConfig}
+              onClose=${() => setEditorOpen(false)}
+              setConfirm=${setConfirm}
+              onLockEntry=${handleLockEntry}
+            />
+          `}
+
+          ${completionResult && html`
+            <${CompletionScreen}
+              result=${completionResult}
+              onClose=${() => {
+                setCompletionResult(null);
+                goStep(2);
+              }}
+            />
+          `}
+        </div>
+      `;
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(html`<${App} />`);
+  </script>
+</body>
+</html>
