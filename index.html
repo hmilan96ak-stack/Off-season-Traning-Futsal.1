@@ -81,7 +81,7 @@
     const AGE_GROUPS = {
       u30: { label: '30歳未満', members: [2, 3, 4, 6, 11, 16, 18], sets: 3, rest: 30, highRest: 60 },
       u40: { label: '30〜40歳未満', members: [8, 10, 13, 14, 15, 17, 20], sets: 3, rest: 45, highRest: 60 },
-      m40: { label: '40歳以上・マスターズ', members: [5, 12, 22], sets: 2, rest: 45, highRest: 60 }
+      m40: { label: '40歳以上', members: [5, 12, 22], sets: 2, rest: 45, highRest: 60 }
     };
 
     const PHASES = [
@@ -169,7 +169,7 @@
         },
         {
           id: 'p2-5',
-          name: 'FIFA 11+ 垂直ジャンプ（Vertical Jumps）',
+          name: '垂直ジャンプ（Vertical Jumps）',
           prescription: '10回',
           lateNote: '後半週：',
           isHighLoad: true,
@@ -211,7 +211,7 @@
         },
         {
           id: 'p3-5',
-          name: 'FIFA 11+ ラテラルジャンプ（Lateral Jumps）',
+          name: 'ラテラルジャンプ（Lateral Jumps）',
           prescription: '左右各10回（半歩〜1歩幅・着地静止）',
           lateNote: '後半週：',
           isHighLoad: true,
@@ -253,7 +253,7 @@
         },
         {
           id: 'p4-5',
-          name: 'FIFA 11+ ラテラルジャンプ（Lateral Jumps）',
+          name: 'ラテラルジャンプ（Lateral Jumps）',
           prescription: '左右各6〜8回',
           lateNote: '減速→切返しのリズムを崩さず最小音で実施',
           isHighLoad: true,
@@ -261,7 +261,7 @@
         },
         {
           id: 'p4-6',
-          name: 'FIFA 11+ ボックスジャンプ（Box Jumps／十字方向）',
+          name: 'ボックスジャンプ（Box Jumps／十字方向）',
           prescription: '30秒（十字テープ目安・小振幅）',
           lateNote: '前後左右の着地位置をブラさず、短接地で抜ける',
           isHighLoad: true,
@@ -437,9 +437,9 @@
       if (week <= 3) return 'まずは正しく形を覚える（キープ・丁寧）';
       if (week <= 5) return 'あえて『ゆっくり負荷をかける』に挑戦する（スローエキセントリック：下ろし3秒）';
       if (week <= 8) return 'ブレーキをかける感覚を体に覚え込ませる（制動）';
-      if (week <= 11) return '『ネチネチしたブレーキ』から『一瞬のバネ（爆発）』に切り替える（リアクティブ）';
+      if (week <= 11) return '『ゆっくりとしたブレーキ』から『一瞬のバネ（爆発）』に切り替える（リアクティブ）';
       if (week <= 14) return '片脚の不安定さに慣れ、左右差をなくす（片脚の土台）';
-      if (week <= 18) return '自分の体重を重く感じさせるような深いタメとロケット発進';
+      if (week <= 18) return '自分の体重を重く感じさせるような深いタメと高速発進';
       return '試合期に向けたキレの維持と疲労管理（テーパリング）';
     };
 
